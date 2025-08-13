@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>Türkçe Cümle Tamamlama - 3. Sınıf</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            /* iOS Safari optimizasyonları */
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            /* Daha çocuk dostu gradient */
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 50%, #6c5ce7 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            /* Mobil için padding ayarı */
+            padding: 10px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            /* Mobil için padding azaltıldı */
+            padding: 20px;
+            max-width: 100%;
+            width: 100%;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            color: #2d3436;
+            /* Mobil için font boyutu ayarlandı */
+            font-size: 1.8em;
+            margin-bottom: 8px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+            line-height: 1.2;
+        }
+
+        .header p {
+            color: #636e72;
+            /* Daha büyük font */
+            font-size: 1.1em;
+            font-weight: 500;
+        }
+
+        .menu {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 25px;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .menu-btn {
+            /* Daha canlı renkler ve büyük butonlar */
+            background: linear-gradient(45deg, #fd79a8, #e84393);
+            color: white;
+            border: none;
+            /* iOS için minimum 44px touch target */
+            padding: 18px 25px;
+            border-radius: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(253, 121, 168, 0.3);
+            /* Mobil için tam genişlik */
+            width: 100%;
+            max-width: 280px;
+            min-height: 50px;
+            touch-action: manipulation;
+        }
+
+        .menu-btn:active {
+            transform: scale(0.98);
+        }
+
+        .menu-btn.active {
+            /* Aktif buton için farklı renk */
+            background: linear-gradient(45deg, #00b894, #00a085);
+            box-shadow: 0 4px 15px rgba(0, 184, 148, 0.3);
+        }
+
+        .game-area {
+            display: none;
+            min-height: 300px;
+        }
+
+        .game-area.active {
+            display: block;
+        }
+
+        .question-counter {
+            background: #f1f2f6;
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #2d3436;
+            /* Daha büyük font */
+            font-size: 1.1em;
+        }
+
+        .question {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border-left: 5px solid #00b894;
+        }
+
+        .question-text {
+            /* Daha büyük ve okunabilir font */
+            font-size: 1.3em;
+            color: #2d3436;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            font-weight: 600;
+        }
+
+        .options {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .option {
+            /* Daha büyük ve renkli seçenekler */
+            background: #ddd6fe;
+            border: 3px solid #a855f7;
+            padding: 15px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1.1em;
+            font-weight: 600;
+            /* Minimum touch target */
+            min-height: 50px;
+            min-width: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: manipulation;
+        }
+
+        .option:active {
+            transform: scale(0.95);
+        }
+
+        .option.correct {
+            /* Daha belirgin yeşil */
+            background: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+            transform: scale(1.05);
+        }
+
+        .option.wrong {
+            /* Daha belirgin kırmızı */
+            background: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+
+        .word-sorting {
+            margin-bottom: 20px;
+        }
+
+        .scrambled-words {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            min-height: 80px;
+            padding: 15px;
+            background: #f1f2f6;
+            border-radius: 12px;
+            border: 3px dashed #a855f7;
+        }
+
+        .word {
+            /* Daha büyük ve renkli kelime butonları */
+            background: #3b82f6;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+            font-size: 1.1em;
+            /* Minimum touch target */
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            touch-action: manipulation;
+        }
+
+        .word:active {
+            transform: scale(0.95);
+        }
+
+        .word.selected {
+            /* Seçili kelime için parlak yeşil */
+            background: #10b981;
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+
+        .sentence-area {
+            min-height: 100px;
+            padding: 20px;
+            background: white;
+            border: 4px solid #e5e7eb;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .sentence-area.correct {
+            border-color: #10b981;
+            background: #ecfdf5;
+            /* Başarı animasyonu */
+            animation: successPulse 0.6s ease-in-out;
+        }
+
+        .sentence-area.wrong {
+            border-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        /* Başarı animasyonu eklendi */
+        @keyframes successPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            /* Daha büyük butonlar */
+            padding: 15px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            /* Minimum touch target */
+            min-height: 50px;
+            min-width: 120px;
+            touch-action: manipulation;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-warning {
+            background: #f59e0b;
+            color: white;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        }
+
+        .score {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            /* Daha büyük skor yazısı */
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .feedback {
+            padding: 18px;
+            border-radius: 12px;
+            margin-top: 15px;
+            font-weight: bold;
+            display: none;
+            /* Daha büyük feedback yazısı */
+            font-size: 1.2em;
+        }
+
+        .feedback.correct {
+            background: #d1fae5;
+            color: #065f46;
+            border: 3px solid #10b981;
+        }
+
+        .feedback.wrong {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 3px solid #ef4444;
+        }
+
+        .feedback.show {
+            display: block;
+            /* Feedback animasyonu */
+            animation: fadeInUp 0.4s ease-out;
+        }
+
+        /* Feedback animasyonu eklendi */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Mobil optimizasyonları güncellendi */
+        @media (max-width: 768px) {
+            body {
+                padding: 5px;
+            }
+            
+            .container {
+                padding: 15px;
+                border-radius: 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.6em;
+            }
+            
+            .question-text {
+                font-size: 1.2em;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 250px;
+            }
+            
+            .options {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .option {
+                width: 100%;
+                max-width: 250px;
+            }
+        }
+
+        /* iPhone SE ve küçük ekranlar için */
+        @media (max-width: 375px) {
+            .header h1 {
+                font-size: 1.4em;
+            }
+            
+            .question-text {
+                font-size: 1.1em;
+            }
+            
+            .container {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Türkçe Cümle Tamamlama</h1>
+            <p>3. Sınıf Seviyesi - Eğlenceli Öğrenme!</p>
+        </div>
+
+        <div class="menu">
+            <button class="menu-btn active" onclick="showGame('completion')">
+                📝 Cümle Tamamlama
+            </button>
+            <button class="menu-btn" onclick="showGame('sorting')">
+                🔤 Kelime Sıralama
+            </button>
+        </div>
+
+        <div class="score">
+            <span id="score-text">Doğru: 0 | Yanlış: 0</span>
+        </div>
+
+        <!-- Cümle Tamamlama Oyunu -->
+        <div id="completion-game" class="game-area active">
+            <div class="question-counter">
+                <span id="completion-counter">Soru 1 / 25</span>
+            </div>
+            <div class="question">
+                <div class="question-text" id="completion-question"></div>
+                <div class="options" id="completion-options"></div>
+            </div>
+            <div class="feedback" id="completion-feedback"></div>
+            <div class="controls">
+                <button class="btn btn-primary" onclick="nextCompletionQuestion()">Sonraki Soru</button>
+                <button class="btn btn-warning" onclick="resetCompletionGame()">Yeniden Başla</button>
+            </div>
+        </div>
+
+        <!-- Kelime Sıralama Oyunu -->
+        <div id="sorting-game" class="game-area">
+            <div class="question-counter">
+                <span id="sorting-counter">Soru 1 / 25</span>
+            </div>
+            <div class="question">
+                <div class="question-text">Kelimeleri doğru sıraya dizin:</div>
+                <div class="scrambled-words" id="scrambled-words"></div>
+                <div class="sentence-area" id="sentence-area"></div>
+            </div>
+            <div class="feedback" id="sorting-feedback"></div>
+            <div class="controls">
+                <button class="btn btn-success" onclick="checkSortingAnswer()">Kontrol Et</button>
+                <button class="btn btn-primary" onclick="nextSortingQuestion()">Sonraki Soru</button>
+                <button class="btn btn-warning" onclick="resetSortingGame()">Yeniden Başla</button>
+                <button class="btn btn-warning" onclick="clearSentence()">Temizle</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Oyun verileri
+        const completionQuestions = [
+            { question: "Bugün hava çok ___.", options: ["güzel", "masa", "kalem", "kitap"], correct: 0 },
+            { question: "Annem mutfakta yemek ___.", options: ["okuyor", "pişiriyor", "koşuyor", "uyuyor"], correct: 1 },
+            { question: "Kedim çok ___ uyuyor.", options: ["hızlı", "tatlı", "büyük", "kırmızı"], correct: 1 },
+            { question: "Okula her gün ___ gidiyorum.", options: ["yürüyerek", "uçarak", "yüzerek", "dans ederek"], correct: 0 },
+            { question: "Bahçede güzel ___ var.", options: ["arabalar", "çiçekler", "dersler", "filmler"], correct: 1 },
+            { question: "Kardeşim oyuncakları ile ___.", options: ["uyuyor", "yemek yiyor", "oynuyor", "ders çalışıyor"], correct: 2 },
+            { question: "Babam akşam gazete ___.", options: ["okuyor", "yiyor", "içiyor", "giyiyor"], correct: 0 },
+            { question: "Sınıfta arkadaşlarımla ___ oynuyoruz.", options: ["yemek", "oyun", "ders", "ev"], correct: 1 },
+            { question: "Kış gelince ___ yağar.", options: ["yağmur", "kar", "yaprak", "çiçek"], correct: 1 },
+            { question: "Sabah kahvaltıda ___ içerim.", options: ["çorba", "süt", "çay", "su"], correct: 1 },
+            { question: "Köpeğim parkta ___ seviyor.", options: ["koşmayı", "okumayı", "yazmayı", "çizmeyi"], correct: 0 },
+            { question: "Akşam yemeğinde ___ yedik.", options: ["kitap", "kalem", "pilav", "masa"], correct: 2 },
+            { question: "Öğretmenimiz bize ___ öğretiyor.", options: ["yemek", "matematik", "oyun", "uyku"], correct: 1 },
+            { question: "Yaz tatilinde ___ gideceğiz.", options: ["okula", "denize", "hastaneye", "markete"], correct: 1 },
+            { question: "Kütüphanede sessizce ___ okurum.", options: ["müzik", "kitap", "yemek", "oyun"], correct: 1 },
+            { question: "Doğum günümde ___ üfledim.", options: ["balon", "mum", "çiçek", "top"], correct: 1 },
+            { question: "Pazarda taze ___ aldık.", options: ["oyuncak", "meyve", "kitap", "kalem"], correct: 1 },
+            { question: "Gece gökyüzünde ___ parlıyor.", options: ["güneş", "yıldızlar", "bulutlar", "kuşlar"], correct: 1 },
+            { question: "Spor salonunda ___ yapıyoruz.", options: ["yemek", "egzersiz", "ders", "alışveriş"], correct: 1 },
+            { question: "Kedi fareyi ___ kovalıyor.", options: ["yavaşça", "hızla", "sessizce", "üzgünce"], correct: 1 },
+            { question: "Çiçekler bahar mevsiminde ___.", options: ["uyur", "açar", "koşar", "okur"], correct: 1 },
+            { question: "Televizyonda çizgi film ___.", options: ["izliyorum", "okuyorum", "yazıyorum", "çiziyorum"], correct: 0 },
+            { question: "Dişlerimi her gün ___.", options: ["yıkarım", "fırçalarım", "taramım", "boyarım"], correct: 1 },
+            { question: "Kuşlar gökyüzünde ___.", options: ["yüzer", "koşar", "uçar", "yürür"], correct: 2 },
+            { question: "Elma ağacından ___ topladık.", options: ["çiçek", "yaprak", "elma", "dal"], correct: 2 }
+        ];
+
+        const sortingQuestions = [
+            { words: ["Ben", "okula", "gidiyorum"], correct: "Ben okula gidiyorum" },
+            { words: ["Kedi", "süt", "içiyor"], correct: "Kedi süt içiyor" },
+            { words: ["Güneş", "parlıyor", "bugün"], correct: "Bugün güneş parlıyor" },
+            { words: ["Annem", "yemek", "pişiriyor"], correct: "Annem yemek pişiriyor" },
+            { words: ["Çiçekler", "çok", "güzel"], correct: "Çiçekler çok güzel" },
+            { words: ["Kardeşim", "oyun", "oynuyor"], correct: "Kardeşim oyun oynuyor" },
+            { words: ["Kuşlar", "ağaçta", "şarkı", "söylüyor"], correct: "Kuşlar ağaçta şarkı söylüyor" },
+            { words: ["Babam", "gazete", "okuyor"], correct: "Babam gazete okuyor" },
+            { words: ["Köpek", "parkta", "koşuyor"], correct: "Köpek parkta koşuyor" },
+            { words: ["Yağmur", "şiddetli", "yağıyor"], correct: "Yağmur şiddetli yağıyor" },
+            { words: ["Öğretmen", "ders", "anlatıyor"], correct: "Öğretmen ders anlatıyor" },
+            { words: ["Balık", "suda", "yüzüyor"], correct: "Balık suda yüzüyor" },
+            { words: ["Çocuklar", "bahçede", "oynuyor"], correct: "Çocuklar bahçede oynuyor" },
+            { words: ["Araba", "hızla", "gidiyor"], correct: "Araba hızla gidiyor" },
+            { words: ["Kelebek", "çiçeğe", "konuyor"], correct: "Kelebek çiçeğe konuyor" },
+            { words: ["Dede", "hikaye", "anlatıyor"], correct: "Dede hikaye anlatıyor" },
+            { words: ["Ayı", "ormanda", "yaşıyor"], correct: "Ayı ormanda yaşıyor" },
+            { words: ["Çiftçi", "tarlada", "çalışıyor"], correct: "Çiftçi tarlada çalışıyor" },
+            { words: ["Kartal", "yüksekte", "uçuyor"], correct: "Kartal yüksekte uçuyor" },
+            { words: ["Çocuk", "kitap", "okuyor"], correct: "Çocuk kitap okuyor" },
+            { words: ["Anne", "bebek", "besliyor"], correct: "Anne bebek besliyor" },
+            { words: ["Aşçı", "lezzetli", "yemek", "yapıyor"], correct: "Aşçı lezzetli yemek yapıyor" },
+            { words: ["Doktor", "hasta", "muayene", "ediyor"], correct: "Doktor hasta muayene ediyor" },
+            { words: ["Öğrenci", "ödev", "yapıyor"], correct: "Öğrenci ödev yapıyor" },
+            { words: ["Müzisyen", "güzel", "şarkı", "söylüyor"], correct: "Müzisyen güzel şarkı söylüyor" }
+        ];
+
+        // Oyun durumu
+        let currentGame = 'completion';
+        let completionIndex = 0;
+        let sortingIndex = 0;
+        let correctAnswers = 0;
+        let wrongAnswers = 0;
+        let selectedWords = [];
+
+        // Oyun başlatma
+        function initGame() {
+            showCompletionQuestion();
+            showSortingQuestion();
+            updateScore();
+        }
+
+        // Oyun değiştirme
+        function showGame(gameType) {
+            document.querySelectorAll('.menu-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.game-area').forEach(area => area.classList.remove('active'));
+            
+            if (gameType === 'completion') {
+                document.querySelector('.menu-btn').classList.add('active');
+                document.getElementById('completion-game').classList.add('active');
+                currentGame = 'completion';
+            } else {
+                document.querySelectorAll('.menu-btn')[1].classList.add('active');
+                document.getElementById('sorting-game').classList.add('active');
+                currentGame = 'sorting';
+            }
+        }
+
+        // Cümle tamamlama sorusu gösterme
+        function showCompletionQuestion() {
+            if (completionIndex >= completionQuestions.length) {
+                document.getElementById('completion-question').innerHTML = '🎉 Tebrikler! Tüm soruları tamamladınız!';
+                document.getElementById('completion-options').innerHTML = '';
+                return;
+            }
+
+            const question = completionQuestions[completionIndex];
+            document.getElementById('completion-question').textContent = question.question;
+            document.getElementById('completion-counter').textContent = `Soru ${completionIndex + 1} / 25`;
+            
+            const optionsHtml = question.options.map((option, index) => 
+                `<div class="option" onclick="selectCompletionAnswer(${index})">${option}</div>`
+            ).join('');
+            
+            document.getElementById('completion-options').innerHTML = optionsHtml;
+            document.getElementById('completion-feedback').classList.remove('show');
+        }
+
+        // Cümle tamamlama cevap seçme
+        function selectCompletionAnswer(selectedIndex) {
+            const question = completionQuestions[completionIndex];
+            const options = document.querySelectorAll('#completion-options .option');
+            const feedback = document.getElementById('completion-feedback');
+            
+            options.forEach(option => option.style.pointerEvents = 'none');
+            
+            if (selectedIndex === question.correct) {
+                options[selectedIndex].classList.add('correct');
+                feedback.textContent = '🎉 Doğru! Tebrikler!';
+                feedback.className = 'feedback correct show';
+                correctAnswers++;
+            } else {
+                options[selectedIndex].classList.add('wrong');
+                options[question.correct].classList.add('correct');
+                feedback.textContent = `❌ Yanlış! Doğru cevap: ${question.options[question.correct]}`;
+                feedback.className = 'feedback wrong show';
+                wrongAnswers++;
+            }
+            
+            updateScore();
+        }
+
+        // Sonraki cümle tamamlama sorusu
+        function nextCompletionQuestion() {
+            completionIndex++;
+            showCompletionQuestion();
+        }
+
+        // Cümle tamamlama oyununu sıfırlama
+        function resetCompletionGame() {
+            completionIndex = 0;
+            showCompletionQuestion();
+        }
+
+        // Kelime sıralama sorusu gösterme
+        function showSortingQuestion() {
+            if (sortingIndex >= sortingQuestions.length) {
+                document.getElementById('scrambled-words').innerHTML = '<div style="font-size: 1.2em; color: #4a5568;">🎉 Tebrikler! Tüm soruları tamamladınız!</div>';
+                document.getElementById('sentence-area').innerHTML = '';
+                return;
+            }
+
+            const question = sortingQuestions[sortingIndex];
+            document.getElementById('sorting-counter').textContent = `Soru ${sortingIndex + 1} / 25`;
+            
+            // Kelimeleri karıştır
+            const shuffledWords = [...question.words].sort(() => Math.random() - 0.5);
+            
+            const wordsHtml = shuffledWords.map((word, index) => 
+                `<div class="word" onclick="selectWord(this, '${word}')">${word}</div>`
+            ).join('');
+            
+            document.getElementById('scrambled-words').innerHTML = wordsHtml;
+            document.getElementById('sentence-area').innerHTML = '';
+            document.getElementById('sentence-area').className = 'sentence-area';
+            document.getElementById('sorting-feedback').classList.remove('show');
+            selectedWords = [];
+        }
+
+        // Kelime seçme
+        function selectWord(element, word) {
+            if (element.classList.contains('selected')) return;
+            
+            element.classList.add('selected');
+            selectedWords.push(word);
+            
+            const sentenceArea = document.getElementById('sentence-area');
+            const wordElement = document.createElement('div');
+            wordElement.className = 'word selected';
+            wordElement.textContent = word;
+            wordElement.onclick = () => removeWord(wordElement, word);
+            sentenceArea.appendChild(wordElement);
+        }
+
+        // Kelime kaldırma
+        function removeWord(element, word) {
+            element.remove();
+            selectedWords = selectedWords.filter(w => w !== word);
+            
+            // Orijinal kelimeyi tekrar aktif yap
+            const originalWords = document.querySelectorAll('#scrambled-words .word');
+            originalWords.forEach(w => {
+                if (w.textContent === word && w.classList.contains('selected')) {
+                    w.classList.remove('selected');
+                }
+            });
+        }
+
+        // Kelime sıralama cevabını kontrol etme
+        function checkSortingAnswer() {
+            if (selectedWords.length === 0) return;
+            
+            const question = sortingQuestions[sortingIndex];
+            const userAnswer = selectedWords.join(' ');
+            const feedback = document.getElementById('sorting-feedback');
+            const sentenceArea = document.getElementById('sentence-area');
+            
+            if (userAnswer === question.correct) {
+                feedback.textContent = '🎉 Doğru! Tebrikler!';
+                feedback.className = 'feedback correct show';
+                sentenceArea.classList.add('correct');
+                correctAnswers++;
+            } else {
+                feedback.textContent = `❌ Yanlış! Doğru cevap: ${question.correct}`;
+                feedback.className = 'feedback wrong show';
+                sentenceArea.classList.add('wrong');
+                wrongAnswers++;
+            }
+            
+            updateScore();
+        }
+
+        // Sonraki kelime sıralama sorusu
+        function nextSortingQuestion() {
+            sortingIndex++;
+            showSortingQuestion();
+        }
+
+        // Kelime sıralama oyununu sıfırlama
+        function resetSortingGame() {
+            sortingIndex = 0;
+            showSortingQuestion();
+        }
+
+        // Cümleyi temizleme
+        function clearSentence() {
+            document.getElementById('sentence-area').innerHTML = '';
+            document.getElementById('sentence-area').className = 'sentence-area';
+            document.querySelectorAll('#scrambled-words .word').forEach(word => {
+                word.classList.remove('selected');
+            });
+            selectedWords = [];
+            document.getElementById('sorting-feedback').classList.remove('show');
+        }
+
+        // Skor güncelleme
+        function updateScore() {
+            document.getElementById('score-text').textContent = `Doğru: ${correctAnswers} | Yanlış: ${wrongAnswers}`;
+        }
+
+        // Oyunu başlat
+        initGame();
+    </script>
+</body>
+</html>
